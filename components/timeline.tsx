@@ -2,34 +2,59 @@
 
 import { motion } from "framer-motion"
 import { useMobile } from "@/hooks/use-mobile"
+import { Experience, formatDateRange } from "@/lib/api"
 
-const experiences = [
+interface TimelineProps {
+  experiences?: Experience[];
+}
+
+const defaultExperiences = [
   {
-    title: "Junior Software Developer",
-    company: "Drevol",
-    period: "2025 - Present",
+    id: 1,
+    documentId: "default-1",
+    position: "Junior Software Developer",
+    companyName: "Drevol",
+    startDate: "2025-04-01",
+    endDate: null,
     description:
       "Building and maintaining scalable web applications using React, Redux, and TypeScript. Integrated third-party APIs, implemented state management with Redux-Saga, and optimized performance for better user experience. Collaborating closely with designers and backend teams to deliver production-ready solutions.",
+    createdAt: "2025-01-01",
+    updatedAt: "2025-01-01",
+    publishedAt: "2025-01-01",
   },
   {
-    title: "Software Development Intern",
-    company: "Drevol",
-    period: "2024 - 2025",
+    id: 2,
+    documentId: "default-2",
+    position: "Software Development Intern",
+    companyName: "Drevol",
+    startDate: "2024-09-10",
+    endDate: "2025-03-31",
     description:
       "Developed responsive websites and web apps using React, Tailwind CSS, and JavaScript. Gained hands-on experience with REST APIs, EmailJS integration, and front-end performance optimization. Contributed to live client projects under senior developer guidance.",
+    createdAt: "2025-01-01",
+    updatedAt: "2025-01-01",
+    publishedAt: "2025-01-01",
   },
   {
-    title: "Web Development Trainee",
-    company: "Weltec Institute",
-    period: "2023 - 2024",
+    id: 3,
+    documentId: "default-3",
+    position: "Web Development Trainee",
+    companyName: "Weltec Institute",
+    startDate: "2023-09-09",
+    endDate: "2024-09-24",
     description:
       "Completed intensive training in modern web technologies including HTML5, CSS3, JavaScript, and React. Worked on mini-projects to learn responsive design, UI/UX principles, and version control with Git.",
+    createdAt: "2025-01-01",
+    updatedAt: "2025-01-01",
+    publishedAt: "2025-01-01",
   },
 ];
 
-
-export function Timeline() {
+export function Timeline({ experiences = defaultExperiences }: TimelineProps) {
   const isMobile = useMobile()
+  
+  console.log('🎯 Timeline component received experiences:', experiences);
+  console.log('📊 Number of experiences:', experiences?.length);
 
   return (
     <div
@@ -55,9 +80,9 @@ export function Timeline() {
               <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-xl blur opacity-25 hover:opacity-100 transition duration-1000 hover:duration-200"></div>
 
               <div className="relative">
-                <h3 className="text-xl font-bold">{experience.title}</h3>
+                <h3 className="text-xl font-bold">{experience.position}</h3>
                 <div className="text-zinc-400 mb-4">
-                  {experience.company} | {experience.period}
+                  {experience.companyName} | {formatDateRange(experience.startDate, experience.endDate)}
                 </div>
                 <p className="text-zinc-300">{experience.description}</p>
               </div>

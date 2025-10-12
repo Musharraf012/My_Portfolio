@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight, Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/components/project-card";
@@ -14,8 +15,35 @@ import { ScrollProgress } from "@/components/scroll-progress";
 import { SectionHeading } from "@/components/section-heading";
 import { GlassmorphicCard } from "@/components/glassmorphic-card";
 import { downloadFile } from "@/lib/utils";
+import { fetchPortfolioData, PortfolioData } from "@/lib/api";
 
 export default function Portfolio() {
+  const [portfolioData, setPortfolioData] = useState<PortfolioData | null>(null);
+  console.log(portfolioData);
+  
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadPortfolioData = async () => {
+      try {
+        console.log('🔄 Fetching portfolio data from API...');
+        const data = await fetchPortfolioData();
+        console.log('✅ API data received:', data);
+        console.log('📊 Experiences count:', data.experiences?.length);
+        console.log('🎯 Skills count:', data.skills?.length);
+        console.log('🚀 Projects count:', data.projects?.length);
+        setPortfolioData(data);
+      } catch (err) {
+        console.error('❌ Error loading portfolio data:', err);
+        setError('Failed to load portfolio data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadPortfolioData();
+  }, []);
   // Smooth scroll function
   const smoothScrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -30,6 +58,30 @@ export default function Portfolio() {
     const handleDownload = () => {
     downloadFile("/Musharraf-resume.pdf", "Musharraf-Resume.pdf");
   };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-zinc-900 via-zinc-900 to-black text-white flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-purple-500 mx-auto"></div>
+          <p className="mt-4 text-xl">Loading portfolio...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-zinc-900 via-zinc-900 to-black text-white flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-xl text-red-400 mb-4">{error}</p>
+          <p className="text-zinc-400">Please try refreshing the page</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-zinc-900 via-zinc-900 to-black text-white overflow-hidden">
@@ -58,12 +110,11 @@ export default function Portfolio() {
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight">
               <span className="block">Hi, I'm</span>
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-pink-600">
-                Mohammad Musharraf
+                {portfolioData?.about_me?.name || "Mohammad Musharraf"}
               </span>
             </h1>
             <p className="text-xl text-zinc-400 max-w-[600px]">
-              Transforming ideas into elegant, high-performance web experiences
-              — one line of code at a time.
+              {portfolioData?.about_me?.bio?.split('\n')[0] || "Transforming ideas into elegant, high-performance web experiences — one line of code at a time."}
             </p>
             <div className="flex flex-wrap gap-4 pt-4">
               <Button
@@ -86,7 +137,7 @@ export default function Portfolio() {
             </div>
             <div className="flex gap-4 pt-4">
               <Link
-                href="https://github.com/Musharraf012"
+                href={portfolioData?.contact?.gitHub || "https://github.com/Musharraf012"}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -100,7 +151,7 @@ export default function Portfolio() {
                 </Button>
               </Link>
               <Link
-                href="https://www.linkedin.com/in/musharraf-kapadwala-31808420b/"
+                href={portfolioData?.contact?.linkedIn || "https://www.linkedin.com/in/musharraf-kapadwala-31808420b/"}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -113,17 +164,7 @@ export default function Portfolio() {
                   <span className="sr-only">LinkedIn</span>
                 </Button>
               </Link>
-              {/* <Link href="https://twitter.com" target="_blank" rel="noopener noreferrer">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full bg-zinc-800/50 hover:bg-zinc-800 text-zinc-400 hover:text-white"
-                >
-                  <Twitter className="h-5 w-5" />
-                  <span className="sr-only">Twitter</span>
-                </Button>
-              </Link> */}
-              <Link href="mailto:mkapadwala87@gmail.com">
+              <Link href={`mailto:${portfolioData?.contact?.email || "mkapadwala87@gmail.com"}`}>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -183,32 +224,37 @@ export default function Portfolio() {
 
             <div className="space-y-6">
               <GlassmorphicCard>
-                <p className="text-lg text-zinc-300">
-                  Creative, detail‑oriented frontend developer crafting interactive, high‑performance web experiences. Specializing in React, Next.js, Tailwind CSS, and TypeScript, with hands‑on expertise in backend technologies like Node.js and MongoDB.
-                </p>
-                <p className="text-lg text-zinc-300 mt-4">
-                  Focused on building intuitive, accessible, and user‑centric digital products, while constantly exploring emerging technologies and trends to stay ahead in the ever‑evolving web landscape.
-                </p>
-                {/* <p className="text-lg text-zinc-300 mt-4">
-                  Outside of coding, I love exploring new technologies and keeping up with the
-                  latest trends in web development to constantly sharpen my
-                  skills.
-                </p> */}
+                {portfolioData?.about_me?.bio ? (
+                  portfolioData.about_me.bio.split('\n').map((paragraph, index) => (
+                    <p key={index} className="text-lg text-zinc-300 mt-4 first:mt-0">
+                      {paragraph}
+                    </p>
+                  ))
+                ) : (
+                  <>
+                    <p className="text-lg text-zinc-300">
+                      Creative, detail‑oriented frontend developer crafting interactive, high‑performance web experiences. Specializing in React, Next.js, Tailwind CSS, and TypeScript, with hands‑on expertise in backend technologies like Node.js and MongoDB.
+                    </p>
+                    <p className="text-lg text-zinc-300 mt-4">
+                      Focused on building intuitive, accessible, and user‑centric digital products, while constantly exploring emerging technologies and trends to stay ahead in the ever‑evolving web landscape.
+                    </p>
+                  </>
+                )}
 
                 <div className="grid grid-cols-2 gap-4 mt-8">
                   <div className="space-y-1">
                     <div className="text-sm text-zinc-500">Name</div>
-                    <div className="font-medium">Mohammad Musharraf</div>
+                    <div className="font-medium">{portfolioData?.about_me?.name || "Mohammad Musharraf"}</div>
                   </div>
                   <div className="space-y-1">
                     <div className="text-sm text-zinc-500">Email</div>
                     <div className="font-medium break-words whitespace-normal">
-                      mkapadwala87@gmail.com
+                      {portfolioData?.contact?.email || "mkapadwala87@gmail.com"}
                     </div>
                   </div>
                   <div className="space-y-1">
                     <div className="text-sm text-zinc-500">Location</div>
-                    <div className="font-medium">Vadodara</div>
+                    <div className="font-medium">{portfolioData?.about_me?.location || "Vadodara"}</div>
                   </div>
                   <div className="space-y-1">
                     <div className="text-sm text-zinc-500">Availability</div>
@@ -243,22 +289,28 @@ export default function Portfolio() {
           />
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mt-16">
-            <SkillBadge name="JavaScript" level={90} />
-            <SkillBadge name="TypeScript" level={85} />
-            <SkillBadge name="React" level={95} />
-            <SkillBadge name="Next.js" level={90} />
-            <SkillBadge name="Node.js" level={75} />
-            <SkillBadge name="HTML/CSS" level={95} />
-            <SkillBadge name="Tailwind CSS" level={90} />
-            <SkillBadge name="Rest APIs" level={90} />
-            <SkillBadge name="MongoDB" level={70} />
-            <SkillBadge name="Express" level={75} />
-            <SkillBadge name="Azure" level={60} />
-            <SkillBadge name="Git" level={85} />
-            <SkillBadge name="SQL" level={70} />
-            <SkillBadge name="Firebase" level={70} />
-            <SkillBadge name="Stripe" level={70} />
-            <SkillBadge name="Clover" level={70} />
+            {portfolioData?.skills?.map((skill) => (
+              <SkillBadge key={skill.id} name={skill.name} level={skill.percentageLevel} />
+            )) || (
+              <>
+                <SkillBadge name="JavaScript" level={90} />
+                <SkillBadge name="TypeScript" level={85} />
+                <SkillBadge name="React" level={95} />
+                <SkillBadge name="Next.js" level={90} />
+                <SkillBadge name="Node.js" level={75} />
+                <SkillBadge name="HTML/CSS" level={95} />
+                <SkillBadge name="Tailwind CSS" level={90} />
+                <SkillBadge name="Rest APIs" level={90} />
+                <SkillBadge name="MongoDB" level={70} />
+                <SkillBadge name="Express" level={75} />
+                <SkillBadge name="Azure" level={60} />
+                <SkillBadge name="Git" level={85} />
+                <SkillBadge name="SQL" level={70} />
+                <SkillBadge name="Firebase" level={70} />
+                <SkillBadge name="Stripe" level={70} />
+                <SkillBadge name="Clover" level={70} />
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -277,76 +329,63 @@ export default function Portfolio() {
           />
 
          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-16">
-<ProjectCard
-    title="Live Food Ordering Platform"
-    description="A real-time food ordering system used in Bellevue, USA."
-    tags={[
-      "React.js",
-      "Redux",
-      "Redux-Saga",
-      "Tailwind CSS",
-      "Stripe",
-      "Firebase",
-      "Clover",
-      "Node.js",
-      "Azure",
-      "AI Chatbot",
-    ]}
-    image="/placeholder.svg?height=400&width=600"
-    demoUrl="https://honestbellevue.com"
-    repoUrl="https://github.com"
-  />
+            {portfolioData?.projects?.map((project) => (
+              <ProjectCard
+                key={project.id}
+                title={project.title}
+                description={project.description}
+                tags={project.techStack}
+                image="/placeholder.svg?height=400&width=600"
+                demoUrl={project.liveDemoLink || "#"}
+                repoUrl="https://github.com"
+              />
+            )) || (
+              <>
+                <ProjectCard
+                  title="Live Food Ordering Platform"
+                  description="A real-time food ordering system used in Bellevue, USA."
+                  tags={[
+                    "React.js",
+                    "Redux",
+                    "Redux-Saga",
+                    "Tailwind CSS",
+                    "Stripe",
+                    "Firebase",
+                    "Clover",
+                    "Node.js",
+                    "Azure",
+                    "AI Chatbot",
+                  ]}
+                  image="/placeholder.svg?height=400&width=600"
+                  demoUrl="https://honestbellevue.com"
+                  repoUrl="https://github.com"
+                />
 
-  <ProjectCard
-    title="Pharma Management System"
-    description="A web portal to access pharmaceutical product details and Certificates of Analysis (COA), with backend support in PHP."
-    tags={["Next.js", "Bootstrap", "PHP"]}
-    image="/placeholder.svg?height=400&width=600"
-    demoUrl="https://dimer.com"
-    repoUrl="https://github.com"
-  />
+                <ProjectCard
+                  title="Pharma Management System"
+                  description="A web portal to access pharmaceutical product details and Certificates of Analysis (COA), with backend support in PHP."
+                  tags={["Next.js", "Bootstrap", "PHP"]}
+                  image="/placeholder.svg?height=400&width=600"
+                  demoUrl="https://dimer.com"
+                  repoUrl="https://github.com"
+                />
 
-  <ProjectCard
-    title="Drevol Company Website"
-    description="A sleek company site with smooth animations and contact form, built using React, Redux, Tailwind, and EmailJS."
-    tags={[
-      "React.js",
-      "Redux",
-      "Tailwind CSS",
-      "Framer Motion",
-      "EmailJS",
-    ]}
-    image="/placeholder.svg?height=400&width=600"
-    demoUrl="https://drevol.com"
-    repoUrl="https://github.com"
-  />
-
-  {/* <ProjectCard
-    title="Fitness Tracker"
-    description="A mobile-first fitness tracking application with activity tracking and data visualization using D3.js and Firebase backend."
-    tags={["React Native", "TypeScript", "D3.js", "Firebase"]}
-    image="/placeholder.svg?height=400&width=600"
-    demoUrl="https://example.com"
-    repoUrl="https://github.com"
-  />
-
-  <ProjectCard
-    title="Weather Dashboard"
-    description="A responsive weather dashboard that provides real-time forecasts and historical weather data, visualized using Chart.js."
-    tags={["React", "Weather API", "Chart.js", "Styled Components"]}
-    image="/placeholder.svg?height=400&width=600"
-    demoUrl="https://example.com"
-    repoUrl="https://github.com"
-  />
-
-  <ProjectCard
-    title="Personal Portfolio Website"
-    description="A personal portfolio site showcasing my work, skills, and contact info. Built with modern UI practices using Next.js, Tailwind CSS, and Framer Motion."
-    tags={["Next.js", "Tailwind CSS", "Framer Motion", "TypeScript"]}
-    image="/placeholder.svg?height=400&width=600"
-    demoUrl="https://example.com"
-    repoUrl="https://github.com"
-  /> */}
+                <ProjectCard
+                  title="Drevol Company Website"
+                  description="A sleek company site with smooth animations and contact form, built using React, Redux, Tailwind, and EmailJS."
+                  tags={[
+                    "React.js",
+                    "Redux",
+                    "Tailwind CSS",
+                    "Framer Motion",
+                    "EmailJS",
+                  ]}
+                  image="/placeholder.svg?height=400&width=600"
+                  demoUrl="https://drevol.com"
+                  repoUrl="https://github.com"
+                />
+              </>
+            )}
 </div>
         </div>
       </section>
@@ -365,7 +404,7 @@ export default function Portfolio() {
           />
 
           <div className="mt-16">
-            <Timeline />
+            <Timeline experiences={portfolioData?.experiences} />
           </div>
         </div>
       </section>
@@ -390,7 +429,7 @@ export default function Portfolio() {
                   </div>
                   <div>
                     <div className="text-sm text-zinc-500">Email</div>
-                    <div className="font-medium">mkapadwala87@gmail.com</div>
+                    <div className="font-medium">{portfolioData?.contact?.email || "mkapadwala87@gmail.com"}</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -400,7 +439,7 @@ export default function Portfolio() {
                   <div>
                     <div className="text-sm text-zinc-500">LinkedIn</div>
                     <div className="font-medium">
-                      https://www.linkedin.com/in/musharraf-kapadwala-31808420b/
+                      {portfolioData?.contact?.linkedIn || "https://www.linkedin.com/in/musharraf-kapadwala-31808420b/"}
                     </div>
                   </div>
                 </div>
@@ -411,7 +450,7 @@ export default function Portfolio() {
                   <div>
                     <div className="text-sm text-zinc-500">GitHub</div>
                     <div className="font-medium">
-                      https://github.com/Musharraf012
+                      {portfolioData?.contact?.gitHub || "https://github.com/Musharraf012"}
                     </div>
                   </div>
                 </div>
@@ -445,13 +484,13 @@ export default function Portfolio() {
               <span className="text-white">KKA</span>
             </Link> */}
             <p className="text-sm text-zinc-500 mt-2">
-              © {new Date().getFullYear()} Mohammad Musharraf. All rights
+              © {new Date().getFullYear()} {portfolioData?.about_me?.name || "Mohammad Musharraf"}. All rights
               reserved.
             </p>
           </div>
           <div className="flex gap-4">
             <Link
-              href="https://github.com/Musharraf012"
+              href={portfolioData?.contact?.gitHub || "https://github.com/Musharraf012"}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -465,7 +504,7 @@ export default function Portfolio() {
               </Button>
             </Link>
             <Link
-              href="https://www.linkedin.com/in/musharraf-kapadwala-31808420b/"
+              href={portfolioData?.contact?.linkedIn || "https://www.linkedin.com/in/musharraf-kapadwala-31808420b/"}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -478,21 +517,7 @@ export default function Portfolio() {
                 <span className="sr-only">LinkedIn</span>
               </Button>
             </Link>
-            {/* <Link
-              href="https://twitter.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button
-                variant="ghost"
-                size="icon"
-                className="rounded-full bg-zinc-800/50 hover:bg-zinc-800 text-zinc-400 hover:text-white"
-              >
-                <Twitter className="h-5 w-5" />
-                <span className="sr-only">Twitter</span>
-              </Button>
-            </Link> */}
-            <Link href="mailto:mkapadwala87@gmail.com">
+            <Link href={`mailto:${portfolioData?.contact?.email || "mkapadwala87@gmail.com"}`}>
               <Button
                 variant="ghost"
                 size="icon"
