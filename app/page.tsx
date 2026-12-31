@@ -72,7 +72,7 @@ export default function Portfolio() {
   }
 
   // Show error state
-  if (error) {
+  if (error && false) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-zinc-900 via-zinc-900 to-black text-white flex items-center justify-center">
         <div className="text-center">
@@ -308,7 +308,7 @@ export default function Portfolio() {
                 <SkillBadge name="SQL" level={70} />
                 <SkillBadge name="Firebase" level={70} />
                 <SkillBadge name="Stripe" level={70} />
-                <SkillBadge name="Clover" level={70} />
+                <SkillBadge name="WhatsApp API" level={70} />
               </>
             )}
           </div>
@@ -342,8 +342,8 @@ export default function Portfolio() {
             )) || (
               <>
                 <ProjectCard
-                  title="Live Food Ordering Platform"
-                  description="A real-time food ordering system used in Bellevue, USA."
+                  title="WhatsApp Automation SaaS"
+                  description="Multi-tenant WhatsApp automation platform with campaign workflows, contact management and AI-assisted replies."
                   tags={[
                     "React.js",
                     "Redux",
@@ -351,37 +351,37 @@ export default function Portfolio() {
                     "Tailwind CSS",
                     "Stripe",
                     "Firebase",
-                    "Clover",
+                    "WhatsApp API",
                     "Node.js",
                     "Azure",
                     "AI Chatbot",
                   ]}
                   image="/placeholder.svg?height=400&width=600"
-                  demoUrl="https://honestbellevue.com"
+                  demoUrl="#"
                   repoUrl="https://github.com"
                 />
 
                 <ProjectCard
-                  title="Pharma Management System"
-                  description="A web portal to access pharmaceutical product details and Certificates of Analysis (COA), with backend support in PHP."
-                  tags={["Next.js", "Bootstrap", "PHP"]}
+                  title="HR Policy Chatbot (RAG)"
+                  description="Retrieval-augmented chatbot that answers HR policy questions from company documents with source-grounded responses."
+                  tags={["Python", "RAG", "LLMs", "Vector Search"]}
                   image="/placeholder.svg?height=400&width=600"
-                  demoUrl="https://dimer.com"
+                  demoUrl="#"
                   repoUrl="https://github.com"
                 />
 
                 <ProjectCard
-                  title="Drevol Company Website"
-                  description="A sleek company site with smooth animations and contact form, built using React, Redux, Tailwind, and EmailJS."
+                  title="Production Web Applications"
+                  description="Production web applications including point-of-sale workflows and Stripe payment integration."
                   tags={[
                     "React.js",
                     "Redux",
                     "Tailwind CSS",
-                    "Framer Motion",
-                    "EmailJS",
+                    "Stripe",
+                    "TypeScript",
                   ]}
                   image="/placeholder.svg?height=400&width=600"
-                  demoUrl="https://drevol.com"
+                  demoUrl="#"
                   repoUrl="https://github.com"
                 />
               </>
